@@ -4,9 +4,9 @@
 
 SkillVerse is a mobile-first learning app with four hands-on modules. Each one runs a real open model from Hugging Face on your own computer, so you can see how it behaves instead of reading about it.
 
-[![SkillVerse demo: Token Train, Neuron City, Prompt Forge and Embedding Galaxy](demo/preview.gif)](demo/SkillVerse-demo-landscape.mp4)
+![SkillVerse demo: Token Train, Neuron City, Prompt Forge and Embedding Galaxy](demo/preview.gif)
 
-▶️ **[Watch the full demo (1:53)](demo/SkillVerse-demo-landscape.mp4)** · [vertical phone version](demo/SkillVerse-demo.mp4)
+▶️ **Full demo (1:53):** [download MP4, 16:9](https://github.com/CBhandawat/Skill-Verse-AI/raw/main/demo/SkillVerse-demo-landscape.mp4) · [vertical phone version](https://github.com/CBhandawat/Skill-Verse-AI/raw/main/demo/SkillVerse-demo.mp4)
 
 ## Modules
 
