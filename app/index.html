@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkillVerse</title>
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SkillVerse">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;
+--page:light-dark(#eceef1,#08090b);--bg:light-dark(#f6f7f9,#101114);--panel:light-dark(#ffffff,#18191d);
+--ink:light-dark(#111318,#eceef2);--soft:light-dark(#646b78,#949aa6);--faint:light-dark(#9aa0ab,#626772);
+--line:light-dark(#e3e6ea,#272a30);--scene:light-dark(#fafbfc,#0c0d10);
+--acc:light-dark(#4f46e5,#8b8df8);--on-acc:light-dark(#fff,#0c0d10);--accbg:light-dark(#eef0ff,#1e2040);
+--blu:#3b82f6;--org:#f97316;--ok:#16a34a;--bad:#dc2626;
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+--r:14px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:650;margin:0;line-height:1.2;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+
+/* shell */
+.app{max-width:460px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top);border-inline:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 10px}
+.ttl{display:flex;align-items:center;gap:2px}
+.ttl .tx{display:flex;flex-direction:column}
+.top h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.sub{font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.02em;text-transform:uppercase;margin-bottom:1px}
+.pill{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 4px 0 11px;border-radius:18px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.ring{--v:0;width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--v)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring::after{content:"";width:20px;height:20px;border-radius:50%;background:var(--panel)}
+.views{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.scroll{flex:1;overflow-y:auto;padding:0 16px 16px;overscroll-behavior:contain}
+.dock{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.round{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.round svg{width:20px;height:20px}
+.big{width:56px;height:56px;background:var(--acc);border-color:transparent;color:var(--on-acc)}
+.big svg{width:24px;height:24px}
+.big:active{transform:scale(.96)}
+.alt{width:auto;padding:0 16px;border-radius:22px;font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);background:var(--bg)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding-top:7px;font-size:11px;font-weight:600;color:var(--faint)}
+.tabs button[aria-selected=true]{color:var(--acc)}
+.tabs svg{width:22px;height:22px}
+
+/* shared parts */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:10px}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.hd h2{font-size:15px;font-weight:650}
+.tip{font-size:12px;font-weight:600;color:var(--soft);text-align:right}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+.scene{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background-color:var(--scene);
+ background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:14px 14px}
+.cap{position:absolute;left:12px;top:9px;font-size:10px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:0 12px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-weight:550;font-size:13.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lbl{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:16px 2px 7px}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.knob{padding:10px 12px 4px}
+.knob label{display:flex;justify-content:space-between;font-size:13px;font-weight:550;color:var(--soft)}
+.knob output{font-family:var(--mono);font-size:13px;color:var(--ink)}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.ch{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;margin-top:5px;text-align:left;color:var(--ink)}
+.ch i{flex:none;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--faint);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--on-acc)}
+.ch.ok i{background:var(--acc);border-color:var(--acc)}
+.ch.ok i::after{content:"✓"}
+.ch.ok{color:var(--soft)}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:minmax(64px,7.5em) minmax(0,1fr) 2.9em;gap:10px;align-items:center;min-height:30px;padding:0 8px;border-radius:7px}
+.bars .tk{font-family:var(--mono);font-size:13.5px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.bars .mt{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bars .mt i{display:block;height:100%;border-radius:3px;background:var(--acc);transition:width .3s}
+.bars b{text-align:right;font-size:12.5px;font-weight:550;font-variant-numeric:tabular-nums;color:var(--soft)}
+
+/* ---------- Token Train ---------- */
+#tr-scene{height:124px}
+#tr-track{position:absolute;left:0;right:0;bottom:0;top:0;overflow-x:auto;scrollbar-width:none;padding:0 12px;display:flex;align-items:center}
+#tr-track::-webkit-scrollbar{display:none}
+#tr-train{display:flex;align-items:center;gap:8px;width:max-content;min-width:100%;padding-top:14px}
+.car{position:relative;flex:none}
+.car .box{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:40px;height:50px;padding:0 9px;border-radius:8px;border:1px solid}
+.c0 .box{background:light-dark(#eef0ff,#1f2147);border-color:light-dark(#c9cdfb,#363a7a);color:light-dark(#3730a3,#c7cbff)}
+.c1 .box{background:light-dark(#e8f7f3,#12302b);border-color:light-dark(#b5e4d7,#1f5249);color:light-dark(#115e59,#a7eadb)}
+.c2 .box{background:light-dark(#fdf3e4,#33270f);border-color:light-dark(#f2d6a6,#5a4418);color:light-dark(#8a4b06,#f6d39a)}
+.car .t{font-family:var(--mono);font-size:14px;font-weight:550;white-space:pre;line-height:1}
+.car .id{font-family:var(--mono);font-size:9.5px;opacity:.65;margin-top:5px}
+.car::before{content:"";position:absolute;left:-8px;top:50%;width:8px;height:1.5px;background:var(--faint)}
+.car:first-child::before{display:none}
+.gone{opacity:.35;filter:grayscale(1)}.gone::before{display:none}
+.new{animation:couple .45s ease-out}
+@keyframes couple{from{transform:translateX(14px);opacity:0}}
+.edge{flex:none;align-self:stretch;border-left:1.5px dashed var(--acc);margin:10px 0}
+#eng .box{background:var(--ink);border-color:var(--ink);color:var(--bg);min-width:84px;align-items:flex-start;padding:0 11px}
+#eng b{font-size:12px;font-weight:650;display:flex;align-items:center;gap:6px}
+#eng small{font-family:var(--mono);font-size:10px;opacity:.6;margin-top:3px}
+#eng i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.moving #eng i{animation:blink .5s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+#tr-say{display:block;width:100%;border:0;background:none;resize:none;font-size:16px;font-weight:500;line-height:1.4;padding:0;min-height:44px}
+#tr-say:focus-visible{outline:none}
+#tr-board li.hit{background:var(--accbg)}
+#tr-board li.win{background:var(--accbg);box-shadow:inset 0 0 0 1.5px var(--acc)}
+#tr-board .other .tk{font-family:inherit;font-size:13px;color:var(--soft)}
+
+/* ---------- Neuron City ---------- */
+#ct-scene{height:176px}
+#ct-scene svg{display:block;width:100%;height:100%}
+#ct-svg text{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#ct-svg .ax{font-size:9.5px;font-weight:650;letter-spacing:.08em;fill:var(--faint)}
+#ct-svg .node{stroke:var(--panel);stroke-width:2}
+#ct-svg .nl{font-size:12px;font-weight:650;fill:#111318}
+.road{fill:none;stroke-linecap:round}
+.flow{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:2 8;stroke-linecap:round;opacity:.9}
+.training .flow{animation:flow .7s linear infinite}
+.training .flow.back{animation-direction:reverse}
+@keyframes flow{to{stroke-dashoffset:-10}}
+.ct-seg{margin:0 0 10px}
+.key{position:absolute;right:8px;top:7px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:10.5px;font-weight:600;color:var(--soft)}
+.key i{display:inline-block;width:10px;height:3px;border-radius:2px;margin:0 3px 2px 4px;vertical-align:middle}
+.ct-row{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:14px;align-items:stretch}
+#ct-plot{display:block;width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);touch-action:manipulation;cursor:crosshair}
+.stat{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.big-n{font-size:34px;font-weight:650;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-top:3px}
+.dots{display:flex;gap:6px}
+.dot{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center}
+.dot span{width:16px;height:16px;border-radius:50%}
+.dot[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* ---------- Prompt Forge ---------- */
+#fg-scene{height:156px}
+#fg-scene svg{display:block;width:100%;height:100%}
+#fg-svg text{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#fg-svg .rl{font-size:10px;font-weight:650;letter-spacing:.06em}
+#fg-svg .off{fill:none;stroke:var(--faint);stroke-opacity:.5;stroke-dasharray:3 3}
+#fg-svg .offt{fill:var(--faint)}
+#fg-svg .mdl{fill:var(--ink)}
+#fg-svg .mdlt{fill:var(--bg);font-size:11px;font-weight:650}
+#fg-svg .mdls{fill:var(--bg);opacity:.6;font-size:9px;font-family:var(--mono)}
+#fg-svg .wire{stroke:var(--faint);stroke-width:1.2;fill:none}
+#fg-svg .outl{fill:var(--line)}
+#fg-svg .seg0{fill:var(--line)}#fg-svg .seg1{fill:var(--acc)}
+#fg-svg .mt{font-size:9.5px;font-weight:650;letter-spacing:.06em;fill:var(--faint)}
+.striking #fg-svg .outl{animation:shim 1s ease-in-out infinite}
+.striking #fg-svg .outl:nth-of-type(2n){animation-delay:.2s}
+.striking #fg-svg .pulse{animation:blink .6s ease-in-out infinite}
+@keyframes shim{50%{opacity:.35}}
+#fg-task{display:block;width:100%;border:0;background:none;resize:none;font-size:16px;font-weight:500;line-height:1.4;padding:0;min-height:44px}
+#fg-task:focus-visible{outline:none}
+#fg-prompt{font-size:14px;font-weight:450;line-height:1.6}
+#fg-prompt .p{border-radius:4px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pc-role{background:#8b5cf62b}.pc-aud{background:#3b82f62b}.pc-fmt{background:#f59e0b33}.pc-len{background:#10b9812b}.pc-ex{background:#f43f5e26}
+#fg-prompt small{display:block;font-size:10.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:2px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:light-dark(#eceef1,#222429);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{min-height:32px;border-radius:8px;font-weight:600;font-size:13px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px #0000001f,0 0 0 1px var(--line)}
+#fg-out{white-space:pre-wrap;font-size:15px;line-height:1.55;min-height:60px}
+#fg-out.wait{color:var(--soft)}
+
+/* ---------- Embedding Galaxy ---------- */
+#gx-scene{height:350px;background:#0b0c10;background-image:radial-gradient(#ffffff12 1px,transparent 1.2px);background-size:22px 22px;border-color:light-dark(#0b0c10,var(--line))}
+#gx-svg{display:block;width:100%;height:100%;touch-action:manipulation}
+#gx-svg text{font:500 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;fill:#dfe3ea;paint-order:stroke;stroke:#0b0c10;stroke-width:3px;pointer-events:none}
+#gx-svg .star{cursor:pointer}
+#gx-svg .sel text{fill:#fff;font-weight:650}
+#gx-svg .star.dim{opacity:.25}
+.add{display:flex;gap:8px}
+.add input,.math input{min-height:42px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+.add input{flex:1}
+.add button,.solve{min-height:42px;padding:0 16px;border-radius:10px;background:var(--acc);color:var(--on-acc);font-weight:600;font-size:14px}
+.math{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+.math input{font-weight:550;text-align:center;width:100%;padding:0 4px}
+.op{font-size:18px;color:var(--soft)}
+.mrow{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mrow .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+.mrow .chip{flex:none}
+.chip.s{min-height:30px;font-size:12.5px;padding:0 10px;font-family:var(--mono)}
+#gx-mres{margin-top:10px;font-weight:500;color:var(--soft);font-size:13px;min-height:20px;font-variant-numeric:tabular-nums}
+#gx-mres b{font-size:22px;font-weight:650;color:var(--ink);margin-right:8px;letter-spacing:-.01em}
+#gx-mres .also{display:block;font-size:12.5px;margin-top:2px}
+.mline{stroke:#fbbf24;stroke-width:2.5;stroke-linecap:round}
+.mline.anim{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:drawl .8s ease-out forwards}
+@keyframes drawl{to{stroke-dashoffset:0}}
+#gx-svg .mlab{fill:#fbbf24;font-size:12.5px;font-weight:650}
+.mlab.anim,.mring.anim{opacity:0;animation:fadein .4s forwards}
+.mring.anim{animation-delay:1.8s}
+.mline.dir{stroke-dasharray:5 4;stroke-width:2}
+.mline.dir.anim{stroke-dasharray:none}
+@keyframes fadein{to{opacity:1}}
+.mring{fill:none;stroke:#fbbf24;stroke-width:2}
+#gx-code{display:grid;grid-template-columns:repeat(32,1fr);gap:1.5px;margin-top:10px}
+#gx-code i{height:18px;border-radius:2px}
+
+/* ---------- Progress ---------- */
+.xpcard{display:flex;align-items:center;gap:14px}
+.xpcard .ring{width:52px;height:52px}.xpcard .ring::after{width:42px;height:42px}
+.xpcard b{display:block;font-size:17px;font-weight:650}
+.xpcard span{font-weight:500;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.world{display:grid;grid-template-columns:40px 1fr;gap:12px;width:100%;text-align:left;align-items:start}
+.wicon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accbg);color:var(--acc)}
+.wicon svg{width:22px;height:22px}
+.wtx b{display:block;font-size:16px;font-weight:650}
+.wn{display:block;font-size:12px;font-weight:500;color:var(--soft);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.wp{display:block;font-size:13.5px;color:var(--soft);margin:2px 0 4px;line-height:1.45}
+.soon .wicon{background:var(--line);color:var(--faint)}
+.soon .wtx b{color:var(--soft)}
+
+/* about sheet */
+.info{display:grid;place-items:center;width:40px;height:40px;color:var(--faint)}
+.info svg{width:20px;height:20px}
+.info[hidden]{display:none}
+.sheet-bg{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:#0000;transition:background .25s}
+.sheet-bg.open{background:#0007}
+.sheet-bg[hidden]{display:none}
+.sheet{width:100%;max-width:460px;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:8px 20px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+.open .sheet{transform:none}
+.sh-hd{display:flex;align-items:center;gap:12px}
+.sh-hd h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.sh-pitch{font-size:15px;margin:12px 0 4px;line-height:1.5;color:var(--ink)}
+.sh-l{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:18px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px}
+.tag{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--accbg);color:var(--acc)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:10px;margin-bottom:10px;font-size:14px;line-height:1.5}
+.steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--soft);display:grid;place-items:center;font-size:11.5px;font-weight:650;margin-top:1px}
+.watch{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.5}
+.watch b{display:block;font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--acc);margin-bottom:3px}
+.eng{font-size:12.5px;color:var(--soft);margin:14px 2px 16px;line-height:1.5}
+.eng b{color:var(--ink);font-weight:600}
+.go-btn{width:100%;min-height:48px;border-radius:12px;background:var(--acc);color:var(--on-acc);font-size:16px;font-weight:600}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-120px);background:var(--ink);color:var(--bg);font-weight:550;padding:9px 14px;border-radius:12px;box-shadow:0 8px 24px #0003;transition:transform .35s;z-index:5;max-width:calc(100% - 32px);font-size:13.5px;display:flex;gap:8px;align-items:center}
+#toast::before{content:"✓";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;flex:none}
+#toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="ttl"><div class="tx"><span class="sub" id="sub"></span><h1 id="title">Token Train</h1></div><button class="info" id="infobtn" aria-label="About this world"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button></div>
+  <button class="pill" id="xpbtn" aria-label="Open your progress"><span id="xpn">0/0</span><span class="ring" id="ring"></span></button>
+ </header>
+
+ <div class="views">
+
+  <!-- Token Train -->
+  <section class="view" id="v-train" hidden>
+   <div class="scroll">
+    <div class="scene" id="tr-scene">
+     <span class="cap">Token sequence → model</span>
+     <div id="tr-track" aria-label="Your sentence as tokens"><div id="tr-train"></div></div>
+    </div>
+    <div class="card">
+     <textarea id="tr-say" rows="2" maxlength="600" aria-label="Your sentence" placeholder="Type a prompt…"></textarea>
+     <div class="meta"><span id="tr-ntok">0 tokens</span><span id="tr-minfo">Connecting…</span></div>
+    </div>
+    <div class="card">
+     <div class="hd"><h2>Next-token probabilities</h2><span class="tip" id="tr-tip"></span></div>
+     <ol class="bars" id="tr-board" aria-live="polite"></ol>
+    </div>
+    <div class="knobs">
+     <div class="card knob"><label for="tr-temp">Temperature <output id="tr-tempv">0.8</output></label><input id="tr-temp" type="range" min="0.1" max="2" step="0.1" value="0.8"></div>
+     <div class="card knob"><label for="tr-ctx">Memory <output id="tr-ctxv">16</output></label><input id="tr-ctx" type="range" min="2" max="48" step="1" value="16"></div>
+    </div>
+   </div>
+   <div class="dock">
+    <button class="round" id="tr-reset" aria-label="Start over"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    <button class="round big" id="tr-go" aria-label="Predict next token"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>
+    <button class="round alt" id="tr-x5" aria-label="Predict five tokens">×5</button>
+   </div>
+  </section>
+
+  <!-- Neuron City -->
+  <section class="view" id="v-city" hidden>
+   <div class="scroll">
+    <div class="seg ct-seg" role="group" aria-label="What the roads show"><button id="ct-vw" aria-pressed="true">Weights</button><button id="ct-ve" aria-pressed="false">Errors</button></div>
+    <div class="scene" id="ct-scene"><span class="cap" id="ct-cap">Network</span><svg id="ct-svg" viewBox="0 0 360 168" aria-label="The network drawn as a city"></svg><div class="key" id="ct-key"></div></div>
+    <div class="card">
+     <div class="hd"><h2>Decision map</h2><span class="tip" id="ct-tip">Tap the map to add points</span></div>
+     <div class="ct-row">
+      <canvas id="ct-plot" width="440" height="440" aria-label="Points and the city's guess for every spot"></canvas>
+      <div class="stat">
+       <div><span class="big-n" id="ct-acc">50%</span><small>accuracy</small></div>
+       <div><span class="big-n" id="ct-ep" style="font-size:22px">0</span><small>training steps</small></div>
+       <div class="dots" role="group" aria-label="Colour of new points">
+        <button class="dot" id="ct-c0" aria-pressed="true" aria-label="Add orange points"><span style="background:#f97316"></span></button>
+        <button class="dot" id="ct-c1" aria-pressed="false" aria-label="Add blue points"><span style="background:#3b82f6"></span></button>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="lbl">Dataset</div>
+    <div class="chips" id="ct-sets"></div>
+    <div class="card knob" style="margin-top:12px"><label for="ct-n">Neurons <output id="ct-nv">5</output></label><input id="ct-n" type="range" min="1" max="8" step="1" value="5"></div>
+   </div>
+   <div class="dock">
+    <button class="round" id="ct-reset" aria-label="Re-initialise the weights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    <button class="round big" id="ct-go" aria-label="Start training"></button>
+    <button class="round" id="ct-clear" aria-label="Remove all points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+   </div>
+  </section>
+
+  <!-- Prompt Forge -->
+  <section class="view" id="v-forge" hidden>
+   <div class="scroll">
+    <div class="scene" id="fg-scene"><svg id="fg-svg" viewBox="0 0 360 150" aria-label="Prompt parts feeding the model"></svg></div>
+    <div class="lbl">Task</div>
+    <div class="chips" id="fg-tasks"></div>
+    <div class="card"><textarea id="fg-task" rows="2" maxlength="300" aria-label="Task"></textarea></div>
+    <div class="lbl">Prompt components</div>
+    <div class="chips" id="fg-parts"></div>
+    <div class="card"><div id="fg-prompt"></div></div>
+    <div class="card">
+     <div class="seg" role="group" aria-label="Which answer"><button id="fg-sf" aria-pressed="true">Engineered</button><button id="fg-sp" aria-pressed="false">Plain</button></div>
+     <div id="fg-out" class="wait">Run the prompt to generate an answer.</div>
+     <div class="meta"><span id="fg-meta"></span><span>SmolLM2-360M-Instruct</span></div>
+    </div>
+   </div>
+   <div class="dock">
+    <button class="round alt" id="fg-plain" aria-label="Try the plain task with no parts">Plain</button>
+    <button class="round big" id="fg-go" aria-label="Run the prompt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>
+    <button class="round" id="fg-reset" aria-label="Remove all parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+   </div>
+  </section>
+
+  <!-- Embedding Galaxy -->
+  <section class="view" id="v-galaxy" hidden>
+   <div class="scroll">
+    <div class="scene" id="gx-scene"><span class="cap" style="color:#6b7280">2D projection · all-MiniLM-L6-v2</span><svg id="gx-svg" aria-label="Words placed as stars by meaning"></svg></div>
+    <form class="card" id="gx-mform" autocomplete="off">
+     <div class="hd"><h2>Vector arithmetic</h2><span class="tip">a − b + c</span></div>
+     <div class="math"><input id="gx-a" maxlength="30" aria-label="Start word" value="king"><span class="op">−</span><input id="gx-b" maxlength="30" aria-label="Word to subtract" value="man"><span class="op">+</span><input id="gx-c" maxlength="30" aria-label="Word to add" value="woman"></div>
+     <div class="mrow"><div class="chips" id="gx-presets"></div><button type="submit" class="solve">Solve</button></div>
+     <div id="gx-mres" aria-live="polite"></div>
+    </form>
+    <form class="card add" id="gx-form" autocomplete="off"><input id="gx-word" maxlength="30" placeholder="Embed a word, e.g. kitten" aria-label="New word"><button type="submit">Embed</button></form>
+    <div class="card">
+     <div class="hd"><h2 id="gx-h">Nearest neighbours</h2><span class="tip" id="gx-tip">Cosine similarity</span></div>
+     <ol class="bars" id="gx-near"></ol>
+     <div id="gx-code" aria-hidden="true"></div>
+     <div class="meta"><span id="gx-cap">Tap a point · each word is 384 numbers</span><button id="gx-reset" style="font-weight:600;color:var(--acc);min-height:32px">Reset</button></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- Map -->
+  <section class="view" id="v-map" hidden>
+   <div class="scroll">
+    <div class="card xpcard"><span class="ring" id="ring2"></span><div><b id="rank">Getting started</b><span id="xpline"></span></div></div>
+    <div id="worlds"></div>
+   </div>
+  </section>
+ </div>
+
+ <nav class="tabs" id="tabs" role="tablist"></nav>
+</div>
+<div id="about" class="sheet-bg" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ab-name">
+  <div class="sh-hd"><span id="ab-icon" class="wicon"></span><h2 id="ab-name"></h2></div>
+  <p id="ab-pitch" class="sh-pitch"></p>
+  <div class="sh-l">Concepts</div><div id="ab-skills"></div>
+  <div class="sh-l">How it works</div><ol id="ab-how" class="steps"></ol>
+  <div class="watch"><b>What to notice</b><span id="ab-watch"></span></div>
+  <p class="eng"><b>Model</b> <span id="ab-engine"></span></p>
+  <button id="ab-go" class="go-btn">Start</button>
+ </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="core.js"></script>
+<script src="train.js"></script>
+<script src="city.js"></script>
+<script src="forge.js"></script>
+<script src="galaxy.js"></script>
+</body>
+</html>
